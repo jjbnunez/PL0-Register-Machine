@@ -3,7 +3,7 @@
 -- statements to work properly.
 local CpuImplementation = require("domain.entities.cpu.cpu_implementation")
 local RegisterImplementation = require("domain.entities.register.register_implementation")
-local InstructionImplementation = require("domain.entities.instruction.instruction_implementation")
+local DiskLocalDataSource = require("data.data_sources.disk_local_data_source")
 
 MAX_LEXI_LEVELS = 3
 MAX_STACK_HEIGHT = 2000
@@ -79,27 +79,10 @@ end
 local function base(l, bp, stack)
     local b1 = bp
     while l > 0 do
-        b1 = stack:get(b1 + 1)
+        b1 = stack[b1 + 1]
         l = l - 1
     end
     return b1
-end
-
-local function read_input_file(filename)
-    local ifp = assert(io.open(filename, "r"))
-    local ofp = assert(io.open("op_printout.txt", "w"))
-    local ofp2 = assert(io.open("stack_trace.txt", "w"))
-
-    local lines = {}
-    for line in ifp:lines() do
-        table.insert(lines, line)
-    end
-
-    ifp:close()
-    ofp:close()
-    ofp2:close()
-
-    return lines
 end
 
 local function init_op_printout(filename)
@@ -136,11 +119,11 @@ local function write_stack_trace(filename, opcode, r, l, m, stack, cpu)
     ofp:write(string.format("%d\t", cpu:getBp()))
     ofp:write(string.format("%d\t", cpu:getSp()))
     local stack_counter_increment = 0
-    while stack_counter_increment < cpu:getSp() do
+    while stack_counter_increment < stack_counter + 5 do
         if stack_counter_increment > 0 then
             ofp:write(" ")
         end
-        ofp:write(stack:get(stack_counter_increment))
+        ofp:write(stack[stack_counter_increment])
         stack_counter_increment = stack_counter_increment + 1
     end
     ofp:write("\n")
@@ -248,28 +231,6 @@ local function execute(instructions, cpu, stack, registers)
     return halt
 end
 
-local function get_instructions(lines)
-    local instructions = {}
-
-    for i = 0, #lines - 1 do
-        local numbers = {}
-        for number in string.gmatch(lines[i + 1], "%d+") do
-            numbers[#numbers + 1] = number
-        end
-        local instruction = InstructionImplementation:new()
-        local op = tonumber(numbers[1])
-        local r = tonumber(numbers[2])
-        local l = tonumber(numbers[3])
-        local m = tonumber(numbers[4])
-        instruction:setOp(op)
-        instruction:setR(r)
-        instruction:setL(l)
-        instruction:setM(m)
-        instructions[i] = instruction
-    end
-    return instructions
-end
-
 local function main()
     local stack = {}
     for i = 0, MAX_STACK_HEIGHT - 1 do
@@ -281,7 +242,7 @@ local function main()
         registers[i] = RegisterImplementation:new()
     end
 
-    local instructions = get_instructions(read_input_file("input_file.txt"))
+    local instructions = DiskLocalDataSource.get_instructions()
     init_op_printout("op_printout.txt")
     write_op_printout("op_printout.txt", instructions);
 
