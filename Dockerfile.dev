@@ -8,6 +8,8 @@ RUN apk add --no-cache \
 	bash \
 	# Provides text editor
 	neovim \
+	# Provides documentation for text editor
+	neovim-doc \
 	# Provides Lua interpreter
 	lua5.5 \
 	# Provides Lua language server
@@ -18,12 +20,14 @@ RUN apk add --no-cache \
 	fzf \
 	# Provides grep command
 	grep \
+	# Provides ripgrep command
+	ripgrep \
 	# Provides find command
 	findutils \
 	# Provides curl command
 	curl \
 	# Provides tree-sitter command
-	tree-sitter
+	tree-sitter-cli
 
 # Set up lua user
 RUN addgroup -g 1000 lua \
