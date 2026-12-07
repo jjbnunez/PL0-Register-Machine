@@ -1,17 +1,17 @@
-name: pl0
-
 services:
   dev:
     build:
       context: .
       dockerfile: Dockerfile.dev
+
+    working_dir: /workspace
+
     volumes:
-      - type: bind
-        source: /home/jbnunez/Dotfiles/nvim
-        target: /home/lua/.config/nvim
-      - type: bind
-        source: .
-        target: /workspace
+      - .:/workspace
+
+      - ${HOME}/Dotfiles/nvim:/home/lua/.config/nvim
+
+      - nvim-data:/home/lua/.local/share/nvim
 
 volumes:
-  pl0-dev:
+  nvim-data:

@@ -1,1 +1,1 @@
-docker compose --file compose.dev.yml run --remove-orphans --build --interactive --rm dev nvim
+docker compose --file compose.dev.yml exec --user lua dev nvim

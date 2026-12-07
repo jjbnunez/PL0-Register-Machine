@@ -1,9 +1,11 @@
-FROM alpine:latest AS dev
+FROM alpine:latest
 
 # Set locale so Unicode characters render correctly in locale-aware tools (e.g. tmux)
 ENV LANG=C.UTF-8
 
 RUN apk add --no-cache \
+	# Provides entrypoint utility
+	su-exec \
 	# Provides shell
 	bash \
 	# Provides text editor
@@ -33,8 +35,11 @@ RUN apk add --no-cache \
 RUN addgroup -g 1000 lua \
 	&& adduser -u 1000 -G lua -s /bin/bash -D lua
 
-USER lua
+# Set up entrypoint for mounted volume file permissions
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 
 WORKDIR /workspace
 
-CMD ["bash"]
+CMD ["sleep", "infinity"]
