@@ -1,13 +1,22 @@
+name: pl0
+
 services:
   dev:
+    image: jbnunez/pl0-dev:latest
+
+    userns_mode: keep-id
+
     build:
-      context: .
-      dockerfile: Dockerfile.dev
+      context: ..
+      dockerfile: .container/Dockerfile
+      #args:
+        #UID: ${UID}
+        #GID: ${GID}
 
     working_dir: /workspace
 
     volumes:
-      - .:/workspace
+      - ..:/workspace
 
       - ${DOTFILES}/nvim:/home/lua/.config/nvim
 

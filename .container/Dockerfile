@@ -4,6 +4,11 @@ FROM alpine:latest
 ENV LANG=C.UTF-8
 
 # Set up lua user
+#ARG UID=1000
+#ARG GID=1000
+#RUN addgroup -g ${GID} lua \
+#	&& adduser -u ${UID} -G lua -s /bin/bash -D lua
+
 RUN addgroup -g 1000 lua \
 	&& adduser -u 1000 -G lua -s /bin/bash -D lua
 
@@ -39,9 +44,9 @@ RUN git clone https://github.com/neovim/neovim \
     && make install
 
 # Set up entrypoint for mounted volume file permissions
-COPY docker-entrypoint.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+COPY .container/container-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/container-entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/container-entrypoint.sh"]
 
 WORKDIR /workspace
 
