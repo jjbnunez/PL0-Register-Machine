@@ -9,7 +9,7 @@ services:
     volumes:
       - .:/workspace
 
-      - ${HOME}/Dotfiles/nvim:/home/lua/.config/nvim
+      - ${DOTFILES}/nvim:/home/lua/.config/nvim
 
       - nvim-data:/home/lua/.local/share/nvim
 
