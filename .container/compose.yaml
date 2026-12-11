@@ -4,23 +4,23 @@ services:
   dev:
     image: jbnunez/pl0-dev:latest
 
-    userns_mode: keep-id
-
     build:
       context: ..
       dockerfile: .container/Dockerfile
-      #args:
-        #UID: ${UID}
-        #GID: ${GID}
+      args:
+        UID: ${HOST_UID}
+        GID: ${HOST_GID}
 
     working_dir: /workspace
 
     volumes:
       - ..:/workspace
-
       - ${DOTFILES}/nvim:/home/lua/.config/nvim
-
       - nvim-data:/home/lua/.local/share/nvim
+      - nvim-state:/home/lua/.local/state/nvim
+      - nvim-cache:/home/lua/.cache/nvim
 
 volumes:
   nvim-data:
+  nvim-state:
+  nvim-cache:

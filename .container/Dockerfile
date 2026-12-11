@@ -4,13 +4,16 @@ FROM alpine:latest
 ENV LANG=C.UTF-8
 
 # Set up lua user
-#ARG UID=1000
-#ARG GID=1000
-#RUN addgroup -g ${GID} lua \
-#	&& adduser -u ${UID} -G lua -s /bin/bash -D lua
+ARG UID=1000
+ARG GID=1000
+RUN addgroup -g ${GID} lua \
+	&& adduser -u ${UID} -G lua -s /bin/bash -D lua
 
-RUN addgroup -g 1000 lua \
-	&& adduser -u 1000 -G lua -s /bin/bash -D lua
+RUN mkdir -p \
+    /home/lua/.local/share/nvim \
+    /home/lua/.local/state/nvim \
+    /home/lua/.cache/nvim \
+    && chown -R lua:lua /home/lua
 
 RUN apk add --no-cache \
 	# Provides entrypoint utility
@@ -37,9 +40,10 @@ RUN apk add --no-cache \
 
 WORKDIR /src
 
-RUN git clone https://github.com/neovim/neovim \
+ARG NVIM_VERSION=v0.13.0
+
+RUN git clone --branch ${NVIM_VERSION} --depth 1 https://github.com/neovim/neovim \
     && cd neovim \
-    && git checkout stable \
     && make CMAKE_BUILD_TYPE=RelWithDebInfo \
     && make install
 
